@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-renewtrack}
+      POSTGRES_USER: ${POSTGRES_USER:-renewtrack}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-renewtrack}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-renewtrack} -d ${POSTGRES_DB:-renewtrack}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-insecure-secret-key}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,0.0.0.0}
+      # Setting POSTGRES_HOST is what switches settings.py from SQLite to Postgres.
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-renewtrack}
+      POSTGRES_USER: ${POSTGRES_USER:-renewtrack}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-renewtrack}
+    ports:
+      # Host port is configurable so Compose does not collide with a local
+      # `runserver` already using 8000: WEB_PORT=8001 docker compose up.
+      - "${WEB_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

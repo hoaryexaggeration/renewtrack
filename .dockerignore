@@ -1,0 +1,16 @@
+# Never send local state into the image build context.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+.env
+.env.*
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+staticfiles/
+.git/
+.github/
